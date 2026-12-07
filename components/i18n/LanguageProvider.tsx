@@ -16,7 +16,10 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 function systemLocale(): Locale {
   if (typeof navigator === "undefined") return "en";
-  return navigator.language.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+  const lang = navigator.language.toLowerCase();
+  if (lang.startsWith("zh")) return "zh-CN";
+  if (lang.startsWith("es")) return "es";
+  return "en";
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -25,7 +28,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "system" || saved === "zh-CN" || saved === "en") setPreferenceState(saved);
+    if (saved === "system" || saved === "zh-CN" || saved === "en" || saved === "es") setPreferenceState(saved);
     const update = () => setDetected(systemLocale());
     update();
     window.addEventListener("languagechange", update);

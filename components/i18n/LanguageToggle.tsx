@@ -16,7 +16,8 @@ export function LanguageToggle() {
   }> = [
     { value: "system", label: t("language.system"), marker: null },
     { value: "zh-CN", label: t("language.zh"), marker: "中" },
-    { value: "en", label: t("language.en"), marker: "A" },
+    { value: "en", label: t("language.en"), marker: "EN" },
+    { value: "es", label: t("language.es"), marker: "ES" },
   ];
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export function LanguageToggle() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-32 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--surface))] py-1 shadow-lg animate-fade-in">
+        <div className="absolute right-0 top-full z-50 mt-1 w-40 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--surface))] py-1 shadow-lg animate-fade-in">
           {options.map((option) => (
             <button
               key={option.value}
