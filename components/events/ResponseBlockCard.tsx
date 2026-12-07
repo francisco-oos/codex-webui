@@ -28,6 +28,8 @@ import type { FileChangeItem, ResponseItem, Usage } from "@/types/api";
 import { Brain, ChevronRight, Wrench, Copy, Check, Loader2 } from "lucide-react";
 import { EventCard } from "./EventCard";
 import { Markdown } from "./Markdown";
+import { ConversationLabel } from "./ConversationLabel";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { formatItemTime, formatDuration, formatTokens } from "@/lib/utils/format";
 import { useToast } from "@/stores/toast";
 // codex 官方 logo：渐变色 SVG。
@@ -76,6 +78,7 @@ export function ResponseBlockCard({
   const [internalExpanded, setInternalExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const copy = useCallback(() => {
     const text =
@@ -83,11 +86,11 @@ export function ResponseBlockCard({
     navigator.clipboard.writeText(text).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
-      toast({ title: "已复制", description: "内容已复制到剪贴板", type: "success", duration: 2000 });
+      toast({ title: t("conversation.copied"), description: t("conversation.copyDescription"), type: "success", duration: 2000 });
     }).catch(() => {
-      toast({ title: "复制失败", description: "请手动选择文本复制", type: "error", duration: 3000 });
+      toast({ title: t("conversation.copyFailed"), description: t("conversation.copyFailedDescription"), type: "error", duration: 3000 });
     });
-  }, [finalMessage, toast]);
+  }, [finalMessage, toast, t]);
 
   // 分离中间过程：中间 agent_message / reasoning / 动作
   const intermediateMessages = processItems.filter((i) => i.type === "agent_message");
@@ -134,14 +137,14 @@ export function ResponseBlockCard({
 
   // 折叠头标签
   const label = isCompletedTurn
-    ? "已处理"
+    ? t("conversation.processed")
     : isRunningTurn
-      ? "执行中"
+      ? t("conversation.running")
       : hasReasoning
-        ? "思考过程"
+        ? t("conversation.reasoning")
         : hasActions
-          ? "执行动作"
-          : "中间输出";
+          ? t("conversation.actions")
+          : t("conversation.intermediate");
 
   // 图标：completed/兜底用 Brain/Wrench，running 用 Loader2
   const Icon = isRunningTurn
@@ -168,7 +171,7 @@ export function ResponseBlockCard({
     : "";
 
   return (
-    <div className="timeline-item group relative flex gap-3 py-2 px-2">
+    <div className="timeline-item group relative flex gap-3 py-3 px-2" data-conversation-role="agent">
       {/* 头像：无边框无背景，仅 logo 本身 */}
       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -178,7 +181,7 @@ export function ResponseBlockCard({
       <div className="flex-1 min-w-0">
         {/* 头部：名字 + 时间戳（头像名字在最顶部） */}
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">codex</span>
+          <ConversationLabel role="agent" />
           {timestamp && (
             <span
               className="text-xs text-[hsl(var(--muted-foreground))]"
@@ -191,8 +194,9 @@ export function ResponseBlockCard({
 
         {/* 可折叠过程块（在头像名字之下） */}
         {hasProcess && (
-          <div className="my-1 rounded-lg border border-[hsl(var(--overlay)/0.08)] bg-[hsl(var(--surface-2))]">
+          <div className="aleyon-process my-2 rounded-lg" data-conversation-role="progress">
             {/* 折叠头部 */}
+            <div className="flex items-center gap-1 px-3 pt-2"><ConversationLabel role="progress" /></div>
             <div className="flex items-center gap-1 px-3 py-2 rounded-lg">
               {canToggle ? (
                 <button
@@ -306,7 +310,7 @@ export function ResponseBlockCard({
                       </Markdown>
                     ) : (
                       <p className="italic text-[hsl(var(--muted-foreground))]/60">
-                        思考内容已加密，无法显示明文。
+                        {t("conversation.encrypted")}
                       </p>
                     )}
                   </div>
@@ -327,7 +331,12 @@ export function ResponseBlockCard({
         )}
 
         {/* 最终输出（始终展开） */}
-        {hasFinalMessage && <Markdown>{finalText}</Markdown>}
+        {hasFinalMessage && (
+          <div className="aleyon-agent-bubble" data-conversation-role="response">
+            <div className="mb-2"><ConversationLabel role={isRunningTurn ? "output" : "response"} /></div>
+            <Markdown>{finalText}</Markdown>
+          </div>
+        )}
       </div>
 
       {/* 复制按钮（仅在有最终输出时显示） */}
@@ -335,8 +344,8 @@ export function ResponseBlockCard({
         <button
           onClick={copy}
           className="absolute bottom-1 right-2 flex items-center gap-1 rounded-md p-1 text-[hsl(var(--muted-foreground))] opacity-0 transition-opacity hover:bg-[hsl(var(--overlay)/0.05)] hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 focus-ring"
-          title={copied ? "已复制" : "复制"}
-          aria-label={copied ? "已复制" : "复制"}
+          title={copied ? t("conversation.copied") : t("conversation.copy")}
+          aria-label={copied ? t("conversation.copied") : t("conversation.copy")}
         >
           {copied ? (
             <Check className="h-3 w-3 text-[hsl(var(--primary))]" />

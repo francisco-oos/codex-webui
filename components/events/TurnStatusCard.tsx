@@ -12,6 +12,7 @@
 
 import type { TurnEntry } from "@/stores/active-session";
 import { Loader2 } from "lucide-react";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 
 interface TurnStatusCardProps {
   entry: TurnEntry;
@@ -33,6 +34,7 @@ function formatTimestamp(unixSec?: number): string | null {
 }
 
 export function TurnStatusCard({ entry }: TurnStatusCardProps) {
+  const { t } = useLanguage();
   const startedStr = formatTimestamp(entry.startedAt);
   const completedStr = formatTimestamp(entry.completedAt);
 
@@ -43,7 +45,7 @@ export function TurnStatusCard({ entry }: TurnStatusCardProps) {
         <div className="h-px flex-1 bg-[hsl(var(--overlay)/0.05)] min-w-4" />
         <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[hsl(var(--primary))]">
           <Loader2 className="h-2.5 w-2.5 animate-spin" />
-          running
+          {t("conversation.running")}
           {startedStr && (
             <span className="text-[hsl(var(--muted-foreground))] normal-case">
               · {startedStr}
@@ -60,7 +62,7 @@ export function TurnStatusCard({ entry }: TurnStatusCardProps) {
     <div className="timeline-item flex items-center gap-2 py-1.5 px-2">
       <div className="h-px flex-1 bg-[hsl(var(--overlay)/0.05)] min-w-4" />
       <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-[hsl(var(--danger))]">
-        <span>failed</span>
+        <span>{t("conversation.failed")}</span>
         {startedStr && (
           <span className="text-[hsl(var(--muted-foreground))] normal-case">
             · {startedStr}

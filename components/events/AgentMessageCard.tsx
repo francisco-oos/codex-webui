@@ -18,6 +18,8 @@ import { useState, useCallback } from "react";
 import type { AgentMessageItem } from "@/types/api";
 import { Copy, Check } from "lucide-react";
 import { Markdown } from "./Markdown";
+import { ConversationLabel } from "./ConversationLabel";
+import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { formatItemTime } from "@/lib/utils/format";
 import { useToast } from "@/stores/toast";
 // codex 官方 logo：渐变色 SVG。
@@ -37,22 +39,23 @@ interface Props {
 export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) {
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const copy = useCallback(() => {
     navigator.clipboard.writeText(item.text ?? "").then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
-      toast({ title: "已复制", description: "内容已复制到剪贴板", type: "success", duration: 2000 });
+      toast({ title: t("conversation.copied"), description: t("conversation.copyDescription"), type: "success", duration: 2000 });
     }).catch(() => {
-      toast({ title: "复制失败", description: "请手动选择文本复制", type: "error", duration: 3000 });
+      toast({ title: t("conversation.copyFailed"), description: t("conversation.copyFailedDescription"), type: "error", duration: 3000 });
     });
-  }, [item.text, toast]);
+  }, [item.text, toast, t]);
 
   // 续接消息（同一轮后续）：不显示头像/名字，缩进对齐正文（与有头像时的正文左边界对齐）
   // 但仍显示时间戳，方便定位每条子回复的时间
   if (!showHeader) {
     return (
-      <div className="timeline-item group relative py-1.5 pl-11 pr-2">
+      <div className="timeline-item group relative py-2 pl-11 pr-2" data-conversation-role="agent">
         {timestamp && (
           <div className="mb-0.5 flex justify-end">
             <span
@@ -63,7 +66,7 @@ export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) 
             </span>
           </div>
         )}
-        <Markdown>{item.text}</Markdown>
+        <div className="aleyon-agent-bubble"><Markdown>{item.text}</Markdown></div>
         <CopyButton copied={copied} onCopy={copy} />
       </div>
     );
@@ -71,7 +74,7 @@ export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) 
 
   // 首个回复：显示头像 + 名字 + 时间戳
   return (
-    <div className="timeline-item group relative flex gap-3 py-2 px-2">
+    <div className="timeline-item group relative flex gap-3 py-3 px-2" data-conversation-role="agent">
       {/* 头像：无边框无背景，仅 logo 本身 */}
       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center">
         {/* codex 官方 logo（渐变色），size 24px */}
@@ -80,9 +83,7 @@ export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) 
       </div>
       <div className="flex-1 min-w-0">
         <div className="mb-1.5 flex items-center gap-2">
-          <span className="text-sm font-semibold text-foreground">
-            codex
-          </span>
+          <ConversationLabel role="agent" />
           {timestamp && (
             <span
               className="text-xs text-[hsl(var(--muted-foreground))]"
@@ -92,7 +93,7 @@ export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) 
             </span>
           )}
         </div>
-        <Markdown>{item.text}</Markdown>
+        <div className="aleyon-agent-bubble"><Markdown>{item.text}</Markdown></div>
       </div>
       <CopyButton copied={copied} onCopy={copy} />
     </div>
@@ -104,12 +105,13 @@ export function AgentMessageCard({ item, timestamp, showHeader = true }: Props) 
  * 定位在卡片右下角，不遮挡正文。
  */
 function CopyButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
+  const { t } = useLanguage();
   return (
     <button
       onClick={onCopy}
       className="absolute bottom-1 right-2 flex items-center gap-1 rounded-md p-1 text-[hsl(var(--muted-foreground))] opacity-0 transition-opacity hover:bg-[hsl(var(--overlay)/0.05)] hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 focus-ring"
-      title={copied ? "已复制" : "复制"}
-      aria-label={copied ? "已复制" : "复制"}
+      title={copied ? t("conversation.copied") : t("conversation.copy")}
+      aria-label={copied ? t("conversation.copied") : t("conversation.copy")}
     >
       {copied ? (
         <Check className="h-3 w-3 text-[hsl(var(--primary))]" />

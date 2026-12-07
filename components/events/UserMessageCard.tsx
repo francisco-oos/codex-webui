@@ -22,6 +22,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import { Markdown } from "./Markdown";
+import { ConversationLabel } from "./ConversationLabel";
 import { formatItemTime } from "@/lib/utils/format";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -65,7 +66,7 @@ export function UserMessageCard({ item, timestamp }: Props) {
   }, [activeImage, images.length]);
 
   return (
-    <div className="timeline-item flex flex-row-reverse gap-3 px-2 py-1.5">
+    <div className="timeline-item flex flex-row-reverse gap-3 px-2 py-3" data-conversation-role="user">
       {/* 头像 */}
       <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[hsl(var(--overlay)/0.1)] bg-[hsl(var(--overlay)/0.05)]">
         <User className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
@@ -82,9 +83,7 @@ export function UserMessageCard({ item, timestamp }: Props) {
               {formatItemTime(timestamp)}
             </span>
           )}
-          <span className="text-sm font-semibold text-foreground">
-            you
-          </span>
+          <ConversationLabel role="user" />
         </div>
         {/* 附件独立于正文气泡，以紧凑缩略样式展示 */}
         {(images.length > 0 || attachments.length > 0) && (
@@ -138,7 +137,7 @@ export function UserMessageCard({ item, timestamp }: Props) {
 
         {/* 灰色圆角矩形背景仅包裹正文 */}
         {hasText && (
-          <div className="w-full min-w-0 overflow-hidden rounded-xl bg-[hsl(var(--overlay)/0.06)] px-3.5 py-[8px] text-sm text-foreground/90">
+          <div className="aleyon-user-bubble w-full min-w-0 overflow-hidden rounded-xl px-4 py-3 text-sm text-foreground">
             {browserComment ? (
               <div className="py-0.5">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground/80">
