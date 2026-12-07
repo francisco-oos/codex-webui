@@ -136,7 +136,7 @@ export class AppServerConnection {
 function sanitizedEnv(): NodeJS.ProcessEnv {
   const env: Record<string, string> = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (value === undefined || key.toLowerCase() === "path") continue;
+    if (value === undefined || ["path", "aleyon_local_password"].includes(key.toLowerCase())) continue;
     env[key] = value;
   }
   env.PATH = process.env.PATH ?? process.env.Path ?? "";

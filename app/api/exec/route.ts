@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import type { ExecRequest, Usage } from "@/types/api";
 import { createSseResponse } from "@/lib/server/sse";
 import { validateExecRequest } from "@/lib/codex/args";
+import { validatePilotPolicy } from "@/lib/server/local-access";
 import { AppServerConnection } from "@/lib/codex/app-server";
 import {
   mapAppServerItem,
@@ -39,6 +40,8 @@ export async function POST(request: NextRequest): Promise<Response> {
   const validationError = validateExecRequest(body);
   if (validationError) return Response.json({ error: validationError }, { status: 400 });
   const req = body as ExecRequest;
+  const policyError = validatePilotPolicy(req.sandbox, req.approvalPolicy);
+  if (policyError) return Response.json({ error: policyError }, { status: 403 });
 
   return createSseResponse(async (emit) => {
     let connection: AppServerConnection;
@@ -55,10 +58,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       const common = {
         cwd: req.cwd,
         model: req.model || null,
-        approvalPolicy: req.approvalPolicy === "on-failure" ? "on-request" : req.approvalPolicy,
-        // Web UI 目前只呈现结构化问题；权限审批仍交给 Codex 的自动审查器，
-        // 避免 app-server 在不可见的 approval request 上挂起。
-        approvalsReviewer: "auto_review",
+        approvalPolicy: "never",
         sandbox: req.sandbox,
       };
       const result = req.resumeSessionId
@@ -83,7 +83,6 @@ export async function POST(request: NextRequest): Promise<Response> {
         model: req.model || null,
         effort: req.effort || null,
         approvalPolicy: common.approvalPolicy,
-        approvalsReviewer: common.approvalsReviewer,
         collaborationMode: req.collaborationMode === "plan"
           ? {
               mode: "plan",
@@ -121,6 +120,10 @@ export async function POST(request: NextRequest): Promise<Response> {
           const interactionId = randomUUID();
           registerInteraction(interactionId, { connection, requestId: message.id });
           emit(mapUserInputRequest(interactionId, params as unknown as AppServerUserInputParams));
+        } else if (message.id !== undefined && method) {
+          // Do not silently approve or hang on an unsupported server request.
+          emit({ type: "error", message: `Unsupported server request: ${method}. Use official Codex CLI.` });
+          break;
         } else if (method === "turn/completed") {
           const turn = (params.turn ?? {}) as Record<string, unknown>;
           if (turn.status === "failed") {

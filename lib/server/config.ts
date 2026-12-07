@@ -22,14 +22,10 @@ import { codexHome } from "@/lib/rollout/paths";
 export const SANDBOXES: readonly SandboxMode[] = [
   "read-only",
   "workspace-write",
-  "danger-full-access",
 ] as const;
 
 export const APPROVALS: readonly ApprovalPolicy[] = [
   "never",
-  "on-failure",
-  "on-request",
-  "untrusted",
 ] as const;
 
 /**
@@ -261,7 +257,7 @@ export function getConfigResponse(): ConfigResponse {
       model: defaultModel,
       effort: defaultEffort,
       sandbox: userConfig.sandbox ?? "read-only",
-      approvalPolicy: userConfig.approval ?? "never",
+      approvalPolicy: "never",
     },
   };
 }
