@@ -378,3 +378,65 @@
 .katex {
   color: hsl(var(--foreground));
 }
+
+
+/* Aleyon: semantic conversation surfaces, shared by live and replay views. */
+:root {
+  --aleyon-user-bg: #e7f2f1;
+  --aleyon-user-border: #aacdc9;
+  --aleyon-user-text: #1e6560;
+  --aleyon-agent-bg: #ffffff;
+  --aleyon-agent-border: #d6dee8;
+  --aleyon-agent-text: #445678;
+  --aleyon-progress-bg: #f2f4f7;
+  --aleyon-progress-border: #cbd5e1;
+  --aleyon-progress-text: #795419;
+}
+.dark {
+  --background: 220 22% 10%;
+  --surface: 220 20% 13%;
+  --surface-2: 220 18% 17%;
+  --foreground: 210 25% 93%;
+  --muted-foreground: 215 16% 72%;
+  --border: 218 16% 28%;
+  --border-subtle: 218 16% 22%;
+  --primary: 174 46% 65%;
+  --aleyon-user-bg: #223b40;
+  --aleyon-user-border: #3b6264;
+  --aleyon-user-text: #9adbd4;
+  --aleyon-agent-bg: #1d2430;
+  --aleyon-agent-border: #394658;
+  --aleyon-agent-text: #c7d2fe;
+  --aleyon-progress-bg: #1a202a;
+  --aleyon-progress-border: #394658;
+  --aleyon-progress-text: #e6c68a;
+}
+.aleyon-role {
+  font-size: 0.76rem;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+  color: var(--aleyon-agent-text);
+}
+.aleyon-role[data-role="user"] { color: var(--aleyon-user-text); }
+.aleyon-role[data-role="progress"] { color: var(--aleyon-progress-text); }
+.aleyon-user-bubble {
+  background: var(--aleyon-user-bg);
+  border: 1px solid var(--aleyon-user-border);
+  border-right: 3px solid var(--aleyon-user-text);
+}
+.aleyon-agent-bubble {
+  background: var(--aleyon-agent-bg);
+  border: 1px solid var(--aleyon-agent-border);
+  border-radius: 12px;
+  padding: 12px 16px 20px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.aleyon-process {
+  background: var(--aleyon-progress-bg);
+  border: 1px solid var(--aleyon-progress-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-item, .animate-fade-in, .cursor-blink { animation: none; }
+}

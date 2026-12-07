@@ -29,8 +29,8 @@ export function Sidebar() {
       <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--overlay)/0.05)]">
         <div className="flex items-center gap-2">
           <Terminal className="h-4 w-4 text-[hsl(var(--primary))]" />
-          <span className="font-mono text-sm font-semibold tracking-tight">
-            codex<span className="text-[hsl(var(--muted-foreground))]">-webui</span>
+          <span className="text-xs font-semibold tracking-tight">
+            Aleyon <span className="text-[hsl(var(--muted-foreground))]">Workspace</span>
           </span>
         </div>
         <div className="flex items-center gap-1.5">
